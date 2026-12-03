@@ -339,6 +339,7 @@ fn an_app_cards_thumbnail_uncovers_opens_and_has_its_menu() {
             color: None,
             rows: vec![CardRow::Text {
                 text: "Today's map".into(),
+                mentions: vec![],
                 beside: Some(Beside::Thumbnail(0)),
             }],
         }],

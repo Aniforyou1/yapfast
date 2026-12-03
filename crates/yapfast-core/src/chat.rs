@@ -2079,9 +2079,11 @@ pub struct Card {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum CardRow {
-    /// Markdown, and what a section shows beside it.
+    /// Markdown, who and what it mentions there, and what a section shows
+    /// beside it.
     Text {
         text: String,
+        mentions: Vec<crate::mention::Mentioned>,
         beside: Option<Beside>,
     },
     /// The attachments placed [`Placement::Component`] with this slot: a

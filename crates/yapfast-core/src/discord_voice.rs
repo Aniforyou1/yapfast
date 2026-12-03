@@ -458,6 +458,11 @@ pub(crate) async fn call(
             return Err(join_failed(guild, step, error));
         }
     };
+    // Someone moved this account to another channel, and the call hasn't
+    // connected there yet. Discord closes the connection for the move and
+    // names the voice server again, which may be the same one with the same
+    // token: the call still has to connect to it again for the new channel.
+    let mut moved_channel = false;
     // The call goes on at full speed with Yapfast's window minimized or
     // hidden, behind a game or a shared screen.
     let _full_speed = crate::audio_io::FullSpeed::hold();
@@ -1084,6 +1089,7 @@ pub(crate) async fn call(
                     // server; Discord names its voice server next.
                     Live::VoiceChannel { guild: moved, channel: to } if moved == guild && to != channel => {
                         channel = to;
+                        moved_channel = true;
                         moved_to(state, &discord_states.borrow(), guild, &channel);
                         snapshots.send_replace(state.clone());
                         // Those connected in the last channel aren't in
@@ -1094,8 +1100,9 @@ pub(crate) async fn call(
                     // Discord moved the call to another voice server: the
                     // call carries on there.
                     Live::VoiceMoved { guild: moved, server: next } if moved == guild => {
-                        if next.endpoint != server.endpoint || next.token != server.token || next.session_id != server.session_id {
-                            tracing::info!("Discord moved the call to another voice server");
+                        let same = next.endpoint == server.endpoint && next.token == server.token && next.session_id == server.session_id;
+                        if !same || std::mem::take(&mut moved_channel) {
+                            tracing::info!(same_server = same, "Discord moved the call to another voice server");
                             match tokio::time::timeout(MOVE_TIMEOUT, call.move_to(&next, &channel)).await {
                                 Ok(Ok(())) => {
                                     server = next;
