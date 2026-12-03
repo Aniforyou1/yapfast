@@ -264,8 +264,8 @@ pub fn body_of(
         .cards
         .iter()
         .map(|card| {
-            crate::components::laid(card, |text| {
-                let mut body = markdown::parse(text, &[], mention, &message.item, |_| true);
+            crate::components::laid(card, |text, mentions| {
+                let mut body = markdown::parse(text, mentions, mention, &message.item, |_| true);
                 markdown::with_emoji(&mut body, &message.emoji);
                 body
             })
@@ -542,5 +542,41 @@ mod tests {
         assert!(continues(&first, &message("ann", 1_000_000 + 6 * 60)));
         assert!(!continues(&first, &message("ann", 1_000_000 + 8 * 60)));
         assert!(!continues(&first, &message("bob", 1_000_010)));
+    }
+
+    #[test]
+    fn an_apps_card_shows_its_mentions_as_in_a_message() {
+        use yapfast_core::{
+            chat::{Card, CardRow},
+            mention::{Mentioned, Target},
+        };
+        let card = Card {
+            framed: true,
+            color: None,
+            rows: vec![CardRow::Text {
+                text: "Roles: @ROYAL".into(),
+                mentions: vec![Mentioned {
+                    text: "@ROYAL".into(),
+                    target: Target::Role("30".into()),
+                    color: Some(0x123456),
+                    at: vec![7],
+                }],
+                beside: None,
+            }],
+        };
+        let message = ChatMessage {
+            bot: true,
+            formatted: true,
+            cards: vec![card],
+            ..message("app", 1)
+        };
+        let laid = body_of(&message, 0, 0, 0, |_| false);
+        let role = laid.cards[0][0].parts[0]
+            .runs
+            .iter()
+            .find(|run| run.text == "@ROYAL")
+            .expect("the role's mention");
+        assert_eq!(role.color, Some(0x123456), "in the role's colour");
+        assert!(role.link.is_some(), "it opens the role's card");
     }
 }

@@ -10,7 +10,10 @@ use iced::{
     Alignment, Element, Length, Padding, Point, Size,
     widget::{Space, column, container, row, text},
 };
-use yapfast_core::chat::{Beside, ButtonStyle, Card, CardButton, CardRow, ChatMessage, Placement};
+use yapfast_core::{
+    chat::{Beside, ButtonStyle, Card, CardButton, CardRow, ChatMessage, Placement},
+    mention::Mentioned,
+};
 
 use crate::{
     app::Message,
@@ -33,11 +36,11 @@ const SELECT: f32 = 400.0;
 const CARD_PARTS: crate::piece::PartNo = 2 * crate::message::EMBED_PARTS;
 
 /// A card's text rows laid out, in order.
-pub fn laid(card: &Card, laid: impl Fn(&str) -> Body) -> Vec<Body> {
+pub fn laid(card: &Card, laid: impl Fn(&str, &[Mentioned]) -> Body) -> Vec<Body> {
     card.rows
         .iter()
         .filter_map(|row| match row {
-            CardRow::Text { text, .. } => Some(laid(text)),
+            CardRow::Text { text, mentions, .. } => Some(laid(text, mentions)),
             _ => None,
         })
         .collect()

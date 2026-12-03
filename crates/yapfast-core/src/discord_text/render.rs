@@ -877,13 +877,17 @@ pub(super) fn chat_card(
             .rows
             .iter()
             .map(|row| match row {
-                Row::Text { text, beside } => CardRow::Text {
-                    text: discord.render(server, text),
-                    beside: beside.as_ref().map(|beside| match beside {
-                        DiscordBeside::Thumbnail(slot) => Beside::Thumbnail(*slot),
-                        DiscordBeside::Button(each) => Beside::Button(button(each)),
-                    }),
-                },
+                Row::Text { text, beside } => {
+                    let (text, mentions) = rendered(discord, server, text);
+                    CardRow::Text {
+                        text,
+                        mentions,
+                        beside: beside.as_ref().map(|beside| match beside {
+                            DiscordBeside::Thumbnail(slot) => Beside::Thumbnail(*slot),
+                            DiscordBeside::Button(each) => Beside::Button(button(each)),
+                        }),
+                    }
+                }
                 Row::Media(slot) => CardRow::Media(*slot),
                 Row::Separator { divider, large } => CardRow::Separator {
                     divider: *divider,
