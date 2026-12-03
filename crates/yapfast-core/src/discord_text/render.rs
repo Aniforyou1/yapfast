@@ -883,9 +883,9 @@ pub(super) fn chat_card(
                         text,
                         mentions,
                         beside: beside.as_ref().map(|beside| match beside {
-                        DiscordBeside::Thumbnail(slot) => Beside::Thumbnail(*slot),
-                        DiscordBeside::Button(each) => Beside::Button(button(each)),
-                    }),
+                            DiscordBeside::Thumbnail(slot) => Beside::Thumbnail(*slot),
+                            DiscordBeside::Button(each) => Beside::Button(button(each)),
+                        }),
                     }
                 }
                 Row::Media(slot) => CardRow::Media(*slot),
